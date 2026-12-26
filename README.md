@@ -1,63 +1,65 @@
-# Sidelight Viewer
+# Sidelight
 
-A small, lightweight reference image viewer for Windows. Drop your images in, arrange them with the mouse, and keep them in view while you draw.
+A free, lightweight reference image viewer for Windows.
 
-![Four reference images arranged in Sidelight](docs/screenshot.png)
+Drop in your references, arrange them side by side, and zoom in on any one of them. Sidelight remembers your layout.
 
-- One small executable (about 350 KB). No installer and no additional runtime.
-- Shows many images at once, each with its own position and size.
-- Remembers your layout and restores it the next time you start it.
-- Can open images on double-click from Explorer.
+**[Download for Windows](https://github.com/iikoresu/sidelight-viewer/releases/latest)** · 360 KB executable · No installer
 
-## Install
+![Animated example of arranging and resizing art references in Sidelight](docs/demo.gif)
 
-1. Download the zip from the Releases page and extract it to a folder you will keep.
-2. Run `Sidelight.exe`.
+[View a screenshot](docs/screenshot.png)
 
-Requires 64-bit Windows 10 (version 1607 or later) or Windows 11. The executable is not code-signed, so Windows may show a "Windows protected your PC" message. Choose **More info**, then **Run anyway**.
+## Get started
 
-## Use
+1. On the [latest release page](https://github.com/iikoresu/sidelight-viewer/releases/latest), find **Assets** and download the ZIP that starts with `Sidelight-`.
+2. Extract it and run `Sidelight.exe` on Windows 10 (1607 or later) or Windows 11, x64.
+3. Drag images from File Explorer into the window. Drop several at once to arrange them in a grid.
 
-| To do this | Do this |
-|---|---|
-| Add images | Drop one or more files from Explorer onto the window |
-| Move | Drag the image |
-| Resize | Drag a corner or an edge, or use the mouse wheel over the image |
-| Bring to front | Click the image |
-| Remove from the window | Click the × at its top right, or select it and press Delete (the file itself is not deleted) |
+Windows may show a warning because the app is unsigned. Run Sidelight as a regular user so drag and drop works.
 
-### Open images on double-click
+## Controls
 
-1. Run `Sidelight.exe` once. This adds it to the list of apps that can open images.
-2. In Explorer, right-click an image and choose **Open with** > **Choose another app**.
-3. Select **Sidelight** and choose **Always**.
+| Action | How |
+| --- | --- |
+| Move | Drag an image. |
+| Zoom | Point at a detail and turn the mouse wheel. |
+| Resize | Drag an edge or corner. The aspect ratio stays the same. |
+| Bring to front | Click the image. |
+| Remove | Click **×** or press **Delete** with the image selected. The file stays on disk. |
 
-Repeat this for each file type, such as `.jpg` and `.png`. Images you open this way are added to the ones already in the window.
+Sidelight opens JPEG, PNG, BMP, GIF (first frame) and TIFF (first page). WebP and HEIC require the corresponding Windows codecs. Large images are scaled down to 4,096 pixels on the long side for display.
 
-## Good to know
+## Open images from Explorer or PowerShell
 
-- The aspect ratio is always kept.
-- JPEG, PNG, BMP, GIF (first frame) and TIFF are supported. WebP and HEIC work if the matching Windows extension is installed.
-- Images longer than 4096 pixels on a side are scaled down when loaded, to save memory.
-- The layout stores file paths, not copies. If you move or delete a file, its place shows "Can't open file" instead.
-- Dropping files does not work if you run Sidelight as administrator.
+After the first launch, choose **Open with → Sidelight** in Explorer to add an image to the current window. To open images by double-clicking, set Sidelight as the default for that file type.
 
-## What it stores
+In PowerShell, run this from the app folder with your own file paths.
 
-- Layout: `%LOCALAPPDATA%\SidelightViewer\layout.txt`
-- File type registration: under `HKEY_CURRENT_USER`, for your user only
+```powershell
+.\Sidelight.exe "C:\Art\hand pose.jpg" "C:\Art\palette.png"
+```
 
-It makes no network connections. To uninstall, run `unregister.bat` and delete the folder. Delete the layout folder above as well if you no longer need it.
+## Saved layout
 
-## Build
+Sidelight makes no network requests. It saves file paths, positions and sizes in `%LOCALAPPDATA%\SidelightViewer\layout.txt` without copying your images.
 
-The source is a single C++ file that uses Win32, Direct2D and WIC. With MinGW-w64 (Linux, WSL or MSYS2):
+If you move or rename an image, remove the **Can't open file** placeholder and drop the file back in.
+
+- **Update** — Close Sidelight and replace the app files. Your layout is kept.
+- **Uninstall** — Close Sidelight, run `unregister.bat` to remove its **Open with** entries for your account, then delete the app folder. To clear the layout too, delete `%LOCALAPPDATA%\SidelightViewer`.
+
+## Build from source
+
+[The viewer](src/main.cpp) uses C++17, Win32, Direct2D and WIC. Build with MinGW-w64 on Linux, WSL or MSYS2. On Debian or Ubuntu, run these commands from the repository root.
 
 ```sh
-sudo apt install g++-mingw-w64-x86-64   # Debian / Ubuntu
-./src/build.sh                          # creates Sidelight.exe
+sudo apt install g++-mingw-w64-x86-64
+./src/build.sh
 ```
+
+The script creates `Sidelight.exe` in the repository root.
 
 ## License
 
-[MIT](LICENSE). The released executable also contains parts of the MinGW-w64 runtime. See [THIRD-PARTY-NOTICES.txt](release/THIRD-PARTY-NOTICES.txt).
+[MIT](LICENSE). The executable includes parts of the MinGW-w64 runtime. See [third-party notices](release/THIRD-PARTY-NOTICES.txt).

@@ -1,50 +1,50 @@
-= Sidelight Viewer
+Sidelight
+=========
 
-A small, lightweight reference image viewer for Windows. Drop your images in, arrange them with the mouse, and keep them in view while you draw.
+A lightweight reference image viewer for Windows 10 (1607 or later)
+and Windows 11, x64.
 
-- One small executable (about 350 KB). No installer and no additional runtime.
-- Shows many images at once, each with its own position and size.
-- Remembers your layout and restores it the next time you start it.
-- Can open images on double-click from Explorer.
+Extract the ZIP and run Sidelight.exe. Windows may show a warning
+because the app is unsigned.
 
-= Install
+Drag a few images from File Explorer into the window. Drop several
+at once to arrange them in a grid. If drag and drop doesn't work,
+make sure you're running Sidelight without administrator privileges.
 
-1. Extract the zip to a folder you will keep.
-2. Run Sidelight.exe.
+Controls
+--------
+Move             Drag an image.
+Zoom             Point at a detail and turn the mouse wheel.
+Resize           Drag an edge or corner.
+Bring to front   Click the image.
+Remove           Select an image and press Delete. The file stays on disk.
 
-Requires 64-bit Windows 10 (version 1607 or later) or Windows 11. The executable is not code-signed, so Windows may show a "Windows protected your PC" message. Choose More info, then Run anyway.
+To add a file from Explorer, right-click it and choose Open with >
+Sidelight. You can also set Sidelight as the default for that file type.
 
-= Use
+Image formats
+-------------
+JPEG, PNG, BMP, GIF (first frame) and TIFF (first page).
+WebP and HEIC require the corresponding Windows codecs.
+The display copy is limited to 4,096 pixels on the long side.
 
-- Add images: Drop one or more files from Explorer onto the window
-- Move: Drag the image
-- Resize: Drag a corner or an edge, or use the mouse wheel over the image
-- Bring to front: Click the image
-- Remove from the window: Click the × at its top right, or select it and press Delete (the file itself is not deleted)
+Saved layout
+------------
+Sidelight restores your layout when you reopen it. It saves file paths,
+positions and sizes in %LOCALAPPDATA%\SidelightViewer\layout.txt.
+It makes no copies of your images and no network requests.
 
-= Open images on double-click
+If you move or rename an image, remove the "Can't open file" placeholder
+and drop the file back in.
 
-1. Run Sidelight.exe once. This adds it to the list of apps that can open images.
-2. In Explorer, right-click an image and choose Open with > Choose another app.
-3. Select Sidelight and choose Always.
+Update or uninstall
+-------------------
+To update, close Sidelight and replace the app files with the contents
+of the new ZIP. Your layout is kept.
 
-Repeat this for each file type, such as .jpg and .png. Images you open this way are added to the ones already in the window.
+To uninstall, close Sidelight and run unregister.bat to remove its
+Open with entries for your account. Then delete the app folder.
+Delete %LOCALAPPDATA%\SidelightViewer too if you no longer need the layout.
 
-= Good to know
-
-- The aspect ratio is always kept.
-- JPEG, PNG, BMP, GIF (first frame) and TIFF are supported. WebP and HEIC work if the matching Windows extension is installed.
-- Images longer than 4096 pixels on a side are scaled down when loaded, to save memory.
-- The layout stores file paths, not copies. If you move or delete a file, its place shows "Can't open file" instead.
-- Dropping files does not work if you run Sidelight as administrator.
-
-= What it stores
-
-- Layout: %LOCALAPPDATA%\SidelightViewer\layout.txt
-- File type registration: under HKEY_CURRENT_USER, for your user only
-
-It makes no network connections. To uninstall, run unregister.bat and delete the folder. Delete the layout folder above as well if you no longer need it.
-
-= License
-
-MIT. The released executable also contains parts of the MinGW-w64 runtime. See THIRD-PARTY-NOTICES.txt.
+https://github.com/iikoresu/sidelight-viewer
+MIT license. See LICENSE.txt and THIRD-PARTY-NOTICES.txt.
