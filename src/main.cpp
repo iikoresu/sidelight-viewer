@@ -24,6 +24,7 @@ const float kMaxDisplay = 16000.f;  // largest size on screen
 const wchar_t kClass[] = L"SidelightViewer";
 const ULONG_PTR kOpenRequest = 0x52565031;  // marks a file list sent by a second launch
 const UINT kOpenQueued = WM_APP;
+const UINT kFullscreenCommand = 0x10;  // menu item; the title bar menu needs a multiple of 16 below 0xF000
 const UINT_PTR kSaveTimer = 2;     // save the layout shortly after a change
 const UINT_PTR kSettleTimer = 1;    // redo the high-quality copy once the wheel stops
 
@@ -455,6 +456,15 @@ void setCursorFor(int part) {
     SetCursor(LoadCursorW(nullptr, id));
 }
 
+const wchar_t* fullscreenLabel() { return g_fullscreen ? L"Exit full screen\tEsc" : L"Full screen\tF11"; }
+
+// Adds the full screen item to the menu shown by right-clicking the title bar, above the line before Close.
+void extendTitleBarMenu() {
+    const HMENU menu = GetSystemMenu(g_wnd, FALSE);
+    InsertMenuW(menu, UINT(std::max(0, GetMenuItemCount(menu) - 2)), MF_BYPOSITION | MF_STRING,
+                kFullscreenCommand, fullscreenLabel());
+}
+
 void fillMonitor() {
     MONITORINFO m = {};
     m.cbSize = sizeof m;
@@ -485,6 +495,8 @@ void setFullscreen(bool on) {
                      SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
     }
     g_switchingScreen = false;
+    ModifyMenuW(GetSystemMenu(g_wnd, FALSE), kFullscreenCommand, MF_BYCOMMAND | MF_STRING,
+                kFullscreenCommand, fullscreenLabel());
     for (auto& i : g_images) {
         // Undo the move from last time, unless the image was moved again since.
         if (on && i->moved && i->x == i->windowX && i->y == i->windowY) {
@@ -502,6 +514,17 @@ void setFullscreen(bool on) {
     }
     saveSoon();
     redraw();
+}
+
+// The menu inside the window. In full screen there is no title bar to right-click.
+void showMenu(POINT p) {
+    const HMENU menu = CreatePopupMenu();
+    if (!menu) return;
+    AppendMenuW(menu, MF_STRING, kFullscreenCommand, fullscreenLabel());
+    ClientToScreen(g_wnd, &p);
+    const BOOL chosen = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, g_wnd, nullptr);
+    DestroyMenu(menu);
+    if (chosen == BOOL(kFullscreenCommand)) setFullscreen(!g_fullscreen);
 }
 
 void dragTo(POINT p) {
@@ -953,6 +976,13 @@ LRESULT CALLBACK wndProc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_LBUTTONUP:
             if (g_drag.active) ReleaseCapture();
             return 0;
+        case WM_RBUTTONUP:
+            if (!g_drag.active) showMenu({GET_X_LPARAM(lp), GET_Y_LPARAM(lp)});
+            return 0;
+        case WM_SYSCOMMAND:
+            if ((wp & 0xFFF0) != kFullscreenCommand) break;
+            if (!g_drag.active) setFullscreen(!g_fullscreen);
+            return 0;
         case WM_CAPTURECHANGED:
             if (g_drag.active) saveSoon();
             g_drag.active = false;
@@ -1066,6 +1096,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                             CW_USEDEFAULT, CW_USEDEFAULT, nullptr, nullptr, instance, nullptr);
     if (!g_wnd) return 1;
     g_ui = GetDpiForWindow(g_wnd) / 96.f;
+    extendTitleBarMenu();
     DragAcceptFiles(g_wnd, TRUE);
     showWithLayout(show);
     if (!files.empty()) {
