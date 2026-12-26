@@ -18,6 +18,7 @@ Zoom             Point at a detail and turn the mouse wheel.
 Resize           Drag an edge or corner.
 Bring to front   Click the image.
 Remove           Select an image and press Delete. The file stays on disk.
+Full screen      Press F11. Press F11 or Esc to go back.
 
 To add a file from Explorer, right-click it and choose Open with >
 Sidelight. You can also set Sidelight as the default for that file type.

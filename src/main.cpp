@@ -51,6 +51,9 @@ struct Image {
     Com<ID2D1Bitmap> scaled;  // shrunk to the current size on screen (sharp and fast)
     float aspect = 1.f;       // width / height
     float x = 0, y = 0, w = 0, h = 0;
+    // Set when leaving full screen moved the image: where it was, and where it went.
+    bool moved = false;
+    float fullX = 0, fullY = 0, windowX = 0, windowY = 0;
 };
 
 // Which part is grabbed. Edges and corners are bit combinations.
@@ -84,6 +87,10 @@ struct {
     POINT start{};
     float x = 0, y = 0, w = 0, h = 0;
 } g_drag;
+
+bool g_fullscreen = false;
+WINDOWPLACEMENT g_windowed;      // where the window goes back to after full screen
+bool g_switchingScreen = false;  // the window passes through other sizes while switching
 
 void redraw() { InvalidateRect(g_wnd, nullptr, FALSE); }
 
@@ -448,6 +455,55 @@ void setCursorFor(int part) {
     SetCursor(LoadCursorW(nullptr, id));
 }
 
+void fillMonitor() {
+    MONITORINFO m = {};
+    m.cbSize = sizeof m;
+    if (!GetMonitorInfoW(MonitorFromWindow(g_wnd, MONITOR_DEFAULTTONEAREST), &m)) return;
+    const RECT& r = m.rcMonitor;
+    SetWindowPos(g_wnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top,
+                 SWP_FRAMECHANGED | SWP_NOOWNERZORDER);
+}
+
+// Covers the whole monitor, taskbar included, or goes back to the window as it was before.
+void setFullscreen(bool on) {
+    if (on == g_fullscreen) return;
+    // WS_MAXIMIZE has to go too, or the taskbar can stay in front.
+    const LONG_PTR frame = WS_CAPTION | WS_THICKFRAME | WS_MAXIMIZEBOX;
+    const LONG_PTR style = GetWindowLongPtrW(g_wnd, GWL_STYLE);
+    g_switchingScreen = true;
+    if (on) {
+        g_windowed.length = sizeof g_windowed;
+        GetWindowPlacement(g_wnd, &g_windowed);
+        g_fullscreen = true;
+        SetWindowLongPtrW(g_wnd, GWL_STYLE, style & ~(frame | WS_MAXIMIZE));
+        fillMonitor();
+    } else {
+        g_fullscreen = false;
+        SetWindowLongPtrW(g_wnd, GWL_STYLE, style | frame);
+        SetWindowPlacement(g_wnd, &g_windowed);
+        SetWindowPos(g_wnd, nullptr, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+    }
+    g_switchingScreen = false;
+    for (auto& i : g_images) {
+        // Undo the move from last time, unless the image was moved again since.
+        if (on && i->moved && i->x == i->windowX && i->y == i->windowY) {
+            i->x = i->fullX;
+            i->y = i->fullY;
+        }
+        const float x = i->x, y = i->y;
+        keepReachable(*i);
+        i->moved = !on && (i->x != x || i->y != y);
+        if (!i->moved) continue;
+        i->fullX = x;
+        i->fullY = y;
+        i->windowX = i->x;
+        i->windowY = i->y;
+    }
+    saveSoon();
+    redraw();
+}
+
 void dragTo(POINT p) {
     Image& i = *g_selected;
     const float dx = float(p.x - g_drag.start.x), dy = float(p.y - g_drag.start.y);
@@ -604,19 +660,22 @@ std::wstring layoutPath(const wchar_t* app) {
 }
 
 // Format: UTF-16 text. Line 1 is the version, line 2 the window, then one image per line from back to front.
+// The window line is left, top, right, bottom, state (1 = maximized, 2 = full screen, 3 = both), display scale.
 void saveLayout() {
     KillTimer(g_wnd, kSaveTimer);
     const std::wstring path = layoutPath(L"SidelightViewer");
     if (!g_layoutReady || path.empty()) return;
     WINDOWPLACEMENT wp = {};
     wp.length = sizeof wp;
-    GetWindowPlacement(g_wnd, &wp);
+    if (g_fullscreen) wp = g_windowed;
+    else GetWindowPlacement(g_wnd, &wp);
     const bool maximized = wp.showCmd == SW_SHOWMAXIMIZED ||
                            (wp.showCmd == SW_SHOWMINIMIZED && (wp.flags & WPF_RESTORETOMAXIMIZED));
     const RECT& r = wp.rcNormalPosition;
     wchar_t line[200];
     std::wstring text = L"\xfeffSidelightViewer 1\n";
-    swprintf(line, 200, L"%ld %ld %ld %ld %d %f\n", r.left, r.top, r.right, r.bottom, int(maximized), g_ui);
+    swprintf(line, 200, L"%ld %ld %ld %ld %d %f\n", r.left, r.top, r.right, r.bottom,
+             int(maximized) + (g_fullscreen ? 2 : 0), g_ui);
     text += line;
     for (auto& i : g_images) {
         swprintf(line, 200, L"%f %f %f %f ", i->x, i->y, i->w, i->h);
@@ -659,15 +718,22 @@ void showWithLayout(int show) {
     WINDOWPLACEMENT wp = {};
     wp.length = sizeof wp;
     RECT& r = wp.rcNormalPosition;
-    int maximized = 0;
+    int state = 0;
     float savedUi = 0;
     const bool valid = !lines.empty() &&
         swscanf(lines[1].c_str(), L"%ld %ld %ld %ld %d %f", &r.left, &r.top, &r.right, &r.bottom,
-                &maximized, &savedUi) == 6 &&
+                &state, &savedUi) == 6 &&
         r.right > r.left && r.bottom > r.top && savedUi > 0.1f;
     if (valid) {
-        wp.showCmd = maximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL;
+        const UINT windowed = state & 1 ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL;
+        const bool fullscreen = state & 2;
+        wp.showCmd = fullscreen ? SW_HIDE : windowed;  // do not flash the window before full screen
         SetWindowPlacement(g_wnd, &wp);
+        if (fullscreen) {
+            setFullscreen(true);
+            g_windowed.showCmd = windowed;
+            SetWindowPos(g_wnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+        }
     } else {
         ShowWindow(g_wnd, show);
     }
@@ -805,9 +871,13 @@ LRESULT CALLBACK wndProc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_SIZE:
             if (wp == SIZE_MINIMIZED) return 0;
             if (g_target) g_target->Resize(D2D1::SizeU(LOWORD(lp), HIWORD(lp)));
+            if (g_switchingScreen) return 0;
             for (auto& i : g_images) keepReachable(*i);
             redraw();
             return 0;
+        case WM_DISPLAYCHANGE:  // the resolution changed or a monitor was unplugged
+            if (g_fullscreen && !IsIconic(wnd)) fillMonitor();
+            break;
         case WM_DPICHANGED: {
             // On a monitor with another scale, scale the layout by the same ratio.
             const float k = LOWORD(wp) / 96.f / g_ui;
@@ -820,6 +890,7 @@ LRESULT CALLBACK wndProc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp) {
             const RECT* r = reinterpret_cast<const RECT*>(lp);
             SetWindowPos(wnd, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top,
                          SWP_NOZORDER | SWP_NOACTIVATE);
+            if (g_fullscreen) fillMonitor();
             redraw();
             return 0;
         }
@@ -926,6 +997,9 @@ LRESULT CALLBACK wndProc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp) {
             break;
         case WM_KEYDOWN:
             if (wp == VK_DELETE && g_selected && !g_drag.active) removeImage(g_selected);
+            // Ignore key repeat, so that holding F11 does not flicker.
+            if (wp == VK_F11 && !(lp & (1 << 30)) && !g_drag.active) setFullscreen(!g_fullscreen);
+            if (wp == VK_ESCAPE && !g_drag.active) setFullscreen(false);
             return 0;
         case WM_ENDSESSION:  // Windows is shutting down
             if (wp) saveLayout();
