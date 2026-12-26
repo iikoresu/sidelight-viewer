@@ -8,7 +8,7 @@ Drop in your references, arrange them side by side, and zoom in on any one of th
 
 ![Animated example of arranging and resizing art references in Sidelight](docs/demo.gif)
 
-[View a screenshot](docs/screenshot.png)
+[Try the interactive preview](https://iikoresu.github.io/sidelight-viewer/) · [View a screenshot](docs/screenshot.png)
 
 ## Get started
 
