@@ -5,19 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sidelight Viewer — Free reference image viewer for Windows</title>
   <meta name="description" content="Arrange reference images side by side while you draw. Zoom in on one detail and reopen your layout tomorrow. Free and open source for Windows 10 and 11.">
-  <meta name="theme-color" content="#faf8f3">
+  <meta name="theme-color" content="#e8eff6">
   <link rel="canonical" href="https://iikoresu.github.io/sidelight-viewer/">
   <link rel="icon" href="assets/sidelight.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://iikoresu.github.io/sidelight-viewer/">
-  <meta property="og:title" content="Sidelight — Your references, close at hand.">
+  <meta property="og:title" content="Sidelight Viewer — Reference images for Windows">
   <meta property="og:description" content="A free, lightweight reference image viewer for artists on Windows.">
   <meta property="og:image" content="https://iikoresu.github.io/sidelight-viewer/assets/share.png">
   <meta property="og:image:alt" content="Sidelight with a mountain landscape, a botanical sketch and a color palette.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="assets/dmserifdisplay.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/dmserifdisplay-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -37,81 +35,130 @@
     "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}
   }
   </script>
-  <script defer src="preview.js"></script>
+  <script defer src="preview.js?v=2"></script>
 </head>
 <body>
-<header class="wrap">
-  <a class="brand" href="./"><img src="assets/sidelight.png" width="35" height="35" alt="">Sidelight</a>
+<div class="page">
+  <header>
+    <svg class="landscape" aria-hidden="true" viewBox="0 0 520 100">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stop-color="#c9e0f5"/>
+          <stop offset=".72" stop-color="#fcf5df"/>
+        </linearGradient>
+        <linearGradient id="fade">
+          <stop stop-color="white"/>
+          <stop offset=".6" stop-color="white" stop-opacity="0"/>
+        </linearGradient>
+        <path id="pine" d="M0 0 -8 0 -4 -6 -7 -6 -3 -12 -5 -12 -2 -18 -3 -18 0 -27 3 -18 2 -18 5 -12 3 -12 7 -6 4 -6 8 0Z"/>
+      </defs>
+      <path fill="url(#sky)" d="M0 0H520V100H0Z"/>
+      <circle cx="367" cy="51" r="26" fill="#ffce76"/>
+      <path fill="#fff" opacity=".7" d="M166 36h154l-57 -2 -14 -3 -26 1 -12 -2 -17 4ZM384 29h117l-32 -3 -21 -4 -20 4 -16 -1ZM321 52h78l-19 -2 -33 -1Z"/>
+      <path fill="#b4cde3" d="M40 95 189 51 224 63 282 43 319 56 338 53 386 72 467 44 520 64V100H40Z"/>
+      <path fill="#86aaca" d="M96 91 197 65 243 73 287 64 362 76 405 58 423 60 497 28 520 34V100H96Z"/>
+      <path fill="#597ea6" d="M100 100 205 82 228 84 294 72 389 91 437 68 457 67 520 42V100Z"/>
+      <g fill="#345a81">
+        <path d="M310 100 370 91 387 90 459 77 520 59V100Z"/>
+        <use href="#pine" transform="translate(428 85) scale(.45)"/>
+        <use href="#pine" transform="translate(441 83) scale(.7)"/>
+        <use href="#pine" transform="translate(448 84) scale(.5)"/>
+        <use href="#pine" transform="translate(465 78)"/>
+        <use href="#pine" transform="translate(477 76) scale(.75)"/>
+        <use href="#pine" transform="translate(492 70) scale(1.4)"/>
+        <use href="#pine" transform="translate(509 68) scale(1.05)"/>
+        <path class="birds" d="M293 21q5 -1 9 2 4 -6 10 -6 -6 2 -10 9 -4 -4 -9 -5M272 25q4 -1 7 2 3 -4 7 -4 -4 2 -7 6 -3 -3 -7 -4M312 32q4 -1 7 2 3 -4 7 -4 -4 2 -7 6 -3 -3 -7 -4"/>
+      </g>
+      <path fill="url(#fade)" d="M0 0H520V100H0Z"/>
+    </svg>
+    <img width="54" height="54" src="assets/sidelight.png" alt="">
+    <div>
+      <h1>Sidelight Viewer</h1>
+      <p>A free reference image viewer for Windows</p>
+    </div>
+  </header>
+
   <nav aria-label="Main">
-    <a href="#guide">How it works</a>
+    <a href="#download">Download</a>
+    <a href="screenshot.png">Screenshot</a>
     <a href="#faq">FAQ</a>
-    <a class="source" aria-label="GitHub" href="https://github.com/iikoresu/sidelight-viewer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.63 22.41c.58.11.79-.25.79-.55V20.4c-3.2.7-3.87-1.35-3.87-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.15c0 .3.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub</a>
+    <a href="https://github.com/iikoresu/sidelight-viewer/releases">Releases</a>
+    <a href="https://github.com/iikoresu/sidelight-viewer">GitHub</a>
   </nav>
-</header>
-<main>
-  <section class="hero wrap" aria-labelledby="headline">
-    <div class="intro">
-      <h1 id="headline">Your references,<br><em>close at <span>hand.<svg viewBox="0 0 200 17" preserveAspectRatio="none" aria-hidden="true"><path d="M1 14Q94 -8 194 7L199 11Q100 4 4 17Z" fill="#f8b64a"/></svg></span></em></h1>
-      <p>Sidelight is a free, lightweight reference image viewer for Windows. Arrange photos, sketches and color palettes side by side while you draw.</p>
-      <div class="actions">
+
+  <main>
+    <section class="overview" aria-label="Sidelight Viewer for Windows">
+      <div id="download">
+        <h2>Download</h2>
         <a class="download" href="https://github.com/iikoresu/sidelight-viewer/releases/download/v0.1.1/Sidelight-0.1.1.zip">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M0 0h9.3v9.3H0zM10.7 0H20v9.3h-9.3zM0 10.7h9.3V20H0zM10.7 10.7H20V20h-9.3z"/></svg>Download for Windows</a>
-        <a class="play" href="assets/demo.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m10 7.5 7 4.5-7 4.5Z" fill="currentColor"/></svg>Watch demo</a>
+          <svg width="32" height="33" viewBox="0 0 32 33" aria-hidden="true">
+            <defs>
+              <linearGradient id="arrow" x2="0" y2="1">
+                <stop stop-color="#b3e889"/><stop offset="1" stop-color="#439517"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#arrow)" stroke="#427f22" d="M10.5 1.5h11v11h8L16 26.5 2.5 12.5h8Z"/>
+            <path fill="none" stroke="#e6ffd3" d="M12 12V3h8v9M6 14l10 10 10-10"/>
+            <path fill="#9ba7b2" stroke="#607589" d="M2.5 24.5h4v4h19v-4h4v7h-27Z"/>
+          </svg>
+          <span><u>Sidelight Viewer 0.1.1</u> <small>Windows 10 / 11 (x64) · ZIP, 184 KB</small></span>
+        </a>
+        <p>Unzip the file and run <code>Sidelight.exe</code>. No installation or account required.</p>
       </div>
-      <div class="meta"><a href="https://github.com/iikoresu/sidelight-viewer/releases/latest">v0.1.1</a> &nbsp;·&nbsp; Windows 10 &amp; 11 (x64) &nbsp;·&nbsp; No installer</div>
-    </div>
-    <figure>
-      <div class="window">
-        <div class="bar">
-          <img width="17" height="17" alt="" src="assets/sidelight.png"> Sidelight
-          <button type="button" id="reset" title="Reset layout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.1 7M3 4v7h7"/></svg>Reset</button>
+
+      <figure id="preview">
+        <div class="window">
+          <div class="bar">
+            <img width="16" height="16" src="assets/sidelight.png" alt="">
+            Interactive preview
+            <button type="button" id="reset" title="Restore the original layout">Reset</button>
+          </div>
+          <div class="board" role="group" aria-label="Interactive preview. Use arrow keys to move an image and plus or minus to resize it.">
+            <button type="button" class="ref active" aria-label="Mountain sunset" aria-pressed="true"><img alt="" draggable="false" src="assets/dusk.webp" width="1080" height="1040"><i></i><i></i><i></i><i></i></button>
+            <button type="button" class="ref" aria-label="Leaf sketch" aria-pressed="false"><img alt="" draggable="false" src="assets/study.webp" width="600" height="612"><i></i><i></i><i></i><i></i></button>
+            <button type="button" class="ref" aria-label="Color swatches" aria-pressed="false"><img alt="" draggable="false" src="assets/palette.webp" width="600" height="324"><i></i><i></i><i></i><i></i></button>
+          </div>
         </div>
-        <div class="board" role="group" aria-label="Interactive preview. Use arrow keys to move the selected image, plus and minus to zoom.">
-          <button class="ref active" aria-label="Mountain sunset" aria-pressed="true"><img alt="" draggable="false" src="assets/dusk.webp" width="1080" height="1040"><i></i><i></i><i></i><i></i></button>
-          <button class="ref" aria-label="Leaf sketch" aria-pressed="false"><img alt="" draggable="false" src="assets/study.webp" width="600" height="612"><i></i><i></i><i></i><i></i></button>
-          <button class="ref" aria-label="Color swatches" aria-pressed="false"><img alt="" draggable="false" src="assets/palette.webp" width="600" height="324"><i></i><i></i><i></i><i></i></button>
-        </div>
+        <figcaption>Drag an image to move it. Drag a corner or edge to resize it. <span class="wheel">Scroll to zoom.</span><span class="touch">Double-tap to zoom in.</span></figcaption>
+      </figure>
+
+      <div id="guide">
+        <h2>How it works</h2>
+        <p>Keep photos, sketches and color palettes side by side while you draw.</p>
+        <ul>
+          <li>Drop files from Explorer into the window to arrange them in a grid.</li>
+          <li>Use the mouse wheel to zoom in on one image at a time.</li>
+          <li>Reopen Sidelight to pick up where you left off. Your layout is saved automatically.</li>
+        </ul>
       </div>
-      <figcaption><span class="note">Interactive preview</span><b><span class="mouse">Drag to move, scroll to zoom</span><span class="touch">Drag to move, double-tap to zoom</span><svg aria-hidden="true" viewBox="0 0 70 45"><path d="M3 37Q57 48 59 4M43 15 59 3 68 20"/></svg></b></figcaption>
-    </figure>
-  </section>
-  <section class="features wrap" id="guide" aria-label="How it works">
-    <div>
-      <svg viewBox="0 0 58 54" aria-hidden="true"><path fill="#ffdfa3" stroke="none" d="M5 27C0 5 40 1 44 23S10 57 5 27"/><rect x="9" y="15" width="28" height="22" rx="2" transform="rotate(-14 9 15)"/><rect x="17" y="19" width="33" height="25" rx="2" fill="var(--bg)"/><circle cx="26" cy="27" r="2.4"/><path d="m18 40 9-7 5 4 8-10 10 11"/></svg>
-      <h2>Drop in your images</h2>
-      <p>Drag files from Explorer into Sidelight. They line up in a grid, ready to rearrange.</p>
-    </div>
-    <div>
-      <svg viewBox="0 0 58 54" aria-hidden="true"><path fill="#e5d7f6" stroke="none" d="M8 37C-4 14 25 -1 42 12S19 58 8 37"/><circle cx="25" cy="23" r="15"/><path d="m36 34 13 13M18 23h14M25 16v14M42 8l4-5M46 14l7-2"/></svg>
-      <h2>Zoom in on a detail</h2>
-      <p>Point at a detail and turn the wheel. Only that image changes size, so the rest stay in view.</p>
-    </div>
-    <div>
-      <svg viewBox="0 0 58 54" aria-hidden="true"><path fill="#ffd5bc" stroke="none" d="M6 21C10 1 49 5 48 30S2 51 6 21"/><path d="M10 21a19 19 0 1 1 2 17M10 10v12h12M29 15v13l8 4"/></svg>
-      <h2>Pick up where you left off</h2>
-      <p>Close the app when you're done. Next time, your references reopen just as you arranged them.</p>
-    </div>
-  </section>
-  <section id="faq" class="wrap help">
-    <div><h2>Good to know</h2><a href="screenshot.png">See the Windows app ↗</a></div>
-    <div>
-      <details open><summary>How do I get started?</summary><p>Download the ZIP, extract it to a folder you want to keep, and open <code>Sidelight.exe</code>. It runs on x64 Windows 10 (1607 or later) and Windows 11. The app is unsigned, so Windows may show a warning. Run it as a regular user to allow drag and drop.</p></details>
-      <details><summary>Which image formats can I use?</summary><p>JPEG, PNG, BMP, GIF (first frame) and TIFF (first page). WebP and HEIC work with the corresponding Windows codecs. Images larger than 4,096 pixels on the long side are scaled down for display.</p></details>
-      <details><summary>Where do my images go?</summary><p>They stay in their original folders. Sidelight works offline and saves the file paths, positions and sizes in <code>%LOCALAPPDATA%\SidelightViewer\layout.txt</code>. If you move a file, remove its placeholder and drop it back in.</p></details>
-      <details><summary>Is it free?</summary><p>Yes. Sidelight is free and open source under the <a href="https://github.com/iikoresu/sidelight-viewer/blob/main/LICENSE">MIT license</a>. The executable is about 360 KB. No account or subscription is required.</p></details>
-      <details><summary>How do I update or uninstall it?</summary><p>Close Sidelight and replace the app files with the contents of the <a href="https://github.com/iikoresu/sidelight-viewer/releases/latest">latest ZIP</a> to update. To uninstall, run <code>unregister.bat</code> before deleting the app folder. This removes Sidelight from the Open with menu for your account.</p></details>
-    </div>
-  </section>
-</main>
-<footer class="wrap">
-  <a class="brand" href="./"><img src="assets/sidelight.png" width="25" height="25" alt="">Sidelight</a>
-  <a href="https://github.com/iikoresu/sidelight-viewer/issues">Give feedback</a>
-  <a href="https://github.com/iikoresu/sidelight-viewer/releases">Releases</a>
-  <a href="https://github.com/iikoresu/sidelight-viewer">Source code</a>
-</footer>
-<dialog aria-label="Sidelight demo">
-  <div class="bar">Sidelight · Animated demo<button aria-label="Close demo">×</button></div>
-  <video controls muted playsinline preload="none" src="assets/demo.mp4" aria-label="Moving the palette and zooming in on a landscape in Sidelight"></video>
-</dialog>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <details>
+        <summary>Which image formats can I use?</summary>
+        <p>JPEG, PNG, BMP, GIF (first frame) and TIFF (first page). WebP and HEIC work with the corresponding Windows codecs. Images larger than 4,096 pixels on the long side are scaled down for display.</p>
+      </details>
+      <details>
+        <summary>Where does Sidelight save my layout?</summary>
+        <p>Sidelight saves file paths, positions and sizes in <code>%LOCALAPPDATA%\SidelightViewer\layout.txt</code>. Your images stay in their original folders. If you move a file, remove its placeholder and drop the file back in. Sidelight works entirely offline.</p>
+      </details>
+      <details>
+        <summary>Why does Windows show a warning?</summary>
+        <p>The app is unsigned, so Windows may show a warning on first launch. Run Sidelight as a regular user to allow drag and drop. You need 64-bit Windows 10 (version 1607 or later) or Windows 11.</p>
+      </details>
+      <details>
+        <summary>How do I update or uninstall Sidelight?</summary>
+        <p>To update, close the app and replace its files with the contents of the <a href="https://github.com/iikoresu/sidelight-viewer/releases/latest">latest ZIP</a>. To uninstall, run <code>unregister.bat</code> to remove the Open with entries before deleting the app folder.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <span>Free and open source under the <a href="https://github.com/iikoresu/sidelight-viewer/blob/main/LICENSE">MIT license</a>.</span>
+    <a href="https://github.com/iikoresu/sidelight-viewer/issues">Report a bug</a>
+    <a href="https://github.com/iikoresu/sidelight-viewer">Source code</a>
+  </footer>
+</div>
 </body>
 </html>
