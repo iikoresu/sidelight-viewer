@@ -27,6 +27,7 @@ Windows may show a warning because the app is unsigned. Run Sidelight as a regul
 | Resize | Drag an edge or corner. The aspect ratio stays the same. |
 | Bring to front | Click the image. |
 | Remove | Click **×** or press **Delete** with the image selected. The file stays on disk. |
+| Grayscale | Right-click an image and choose **Show in grayscale**. Choose **Show in color** to go back. The file is not changed. |
 | Full screen | Press **F11**, or right-click the window or its title bar. Press **F11** or **Esc** to go back. |
 
 Sidelight opens JPEG, PNG, BMP, GIF (first frame) and TIFF (first page). WebP and HEIC require the corresponding Windows codecs. Large images are scaled down to 4,096 pixels on the long side for display.

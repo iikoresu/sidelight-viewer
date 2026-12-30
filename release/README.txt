@@ -18,6 +18,8 @@ Zoom             Point at a detail and turn the mouse wheel.
 Resize           Drag an edge or corner.
 Bring to front   Click the image.
 Remove           Select an image and press Delete. The file stays on disk.
+Grayscale        Right-click an image and choose "Show in grayscale".
+                 Choose "Show in color" to go back. The file is not changed.
 Full screen      Press F11, or right-click the window or its title bar.
                  Press F11 or Esc to go back.
 

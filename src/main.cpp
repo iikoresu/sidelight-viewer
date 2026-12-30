@@ -25,6 +25,7 @@ const wchar_t kClass[] = L"SidelightViewer";
 const ULONG_PTR kOpenRequest = 0x52565031;  // marks a file list sent by a second launch
 const UINT kOpenQueued = WM_APP;
 const UINT kFullscreenCommand = 0x10;  // menu item; the title bar menu needs a multiple of 16 below 0xF000
+const UINT kGrayCommand = 0x20;        // menu item
 const UINT_PTR kSaveTimer = 2;     // save the layout shortly after a change
 const UINT_PTR kSettleTimer = 1;    // redo the high-quality copy once the wheel stops
 
@@ -49,6 +50,7 @@ struct Image {
     Com<ID2D1Bitmap> full;    // the loaded image
     bool pending = false;     // being restored from the last layout, not loaded yet
     bool missing = false;     // the file could not be read
+    bool gray = false;        // shown in grayscale
     Com<ID2D1Bitmap> scaled;  // shrunk to the current size on screen (sharp and fast)
     float aspect = 1.f;       // width / height
     float x = 0, y = 0, w = 0, h = 0;
@@ -230,12 +232,54 @@ bool ensureTarget() {
     return SUCCEEDED(hr);
 }
 
+// Turns the pixels gray. Works in linear light, so that light and dark look the same as in color.
+HRESULT makeGray(IWICBitmap* bitmap) {
+    static std::vector<float> linear;
+    static std::vector<BYTE> encoded;
+    const int steps = 1 << 14;
+    if (linear.empty()) {
+        for (int n = 0; n < 256; ++n) {
+            const float c = n / 255.f;
+            linear.push_back(c <= 0.04045f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f));
+        }
+        for (int n = 0; n <= steps; ++n) {
+            const float c = float(n) / steps;
+            const float e = c <= 0.0031308f ? c * 12.92f : 1.055f * std::pow(c, 1 / 2.4f) - 0.055f;
+            encoded.push_back(BYTE(std::lround(e * 255)));
+        }
+    }
+    UINT w = 0, h = 0, stride = 0, size = 0;
+    BYTE* data = nullptr;
+    HRESULT hr = bitmap->GetSize(&w, &h);
+    if (FAILED(hr)) return hr;
+    const WICRect all = {0, 0, INT(w), INT(h)};
+    Com<IWICBitmapLock> lock;
+    hr = bitmap->Lock(&all, WICBitmapLockRead | WICBitmapLockWrite, lock.put());
+    if (SUCCEEDED(hr)) hr = lock->GetStride(&stride);
+    if (SUCCEEDED(hr)) hr = lock->GetDataPointer(&size, &data);
+    if (FAILED(hr)) return hr;
+    for (UINT y = 0; y < h; ++y) {
+        BYTE* p = data + size_t(y) * stride;
+        for (UINT x = 0; x < w; ++x, p += 4) {
+            const int a = p[3];
+            if (a == 0) continue;
+            // The colors are multiplied by the alpha, so undo that first.
+            const auto light = [&](int c) { return linear[a == 255 ? c : std::min(255, (c * 255 + a / 2) / a)]; };
+            const float l = 0.0722f * light(p[0]) + 0.7152f * light(p[1]) + 0.2126f * light(p[2]);
+            const int v = encoded[std::min(steps, int(l * steps + 0.5f))];
+            p[0] = p[1] = p[2] = BYTE((v * a + 127) / 255);
+        }
+    }
+    return S_OK;
+}
+
 bool loadBitmap(Image& image) {
     if (!ensureTarget()) return false;
     Com<IWICBitmap> pixels;
     if (decode(image.path, true, pixels.put()) != S_OK &&
         FAILED(decode(image.path, false, pixels.put())))
         return false;
+    if (image.gray && FAILED(makeGray(pixels.get()))) return false;
     if (FAILED(g_target->CreateBitmapFromWicBitmap(pixels.get(), nullptr, image.full.put())))
         return false;
     const D2D1_SIZE_U s = image.full->GetPixelSize();
@@ -516,15 +560,40 @@ void setFullscreen(bool on) {
     redraw();
 }
 
+// Switches one image between grayscale and color. Only the display changes, never the file.
+void setGray(Image& i, bool gray) {
+    SetCursor(LoadCursorW(nullptr, IDC_WAIT));
+    i.gray = gray;
+    const bool loaded = loadBitmap(i);
+    setCursorFor(None);
+    if (!loaded) {  // the file was moved or deleted, so keep showing it as it was
+        i.gray = !gray;
+        MessageBoxW(g_wnd, (L"Can't open this file:\n\n" + fileName(i.path)).c_str(), kTitle,
+                    MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+    i.scaled.reset();
+    setWidth(i, i.w);  // the file may have changed, so use its current aspect ratio
+    keepReachable(i);
+    saveSoon();
+    redraw();
+}
+
 // The menu inside the window. In full screen there is no title bar to right-click.
 void showMenu(POINT p) {
+    Image* image = hitTest(float(p.x), float(p.y)).image;
     const HMENU menu = CreatePopupMenu();
     if (!menu) return;
+    if (image && image->full) {
+        AppendMenuW(menu, MF_STRING, kGrayCommand, image->gray ? L"Show in color" : L"Show in grayscale");
+        AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    }
     AppendMenuW(menu, MF_STRING, kFullscreenCommand, fullscreenLabel());
     ClientToScreen(g_wnd, &p);
     const BOOL chosen = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, g_wnd, nullptr);
     DestroyMenu(menu);
     if (chosen == BOOL(kFullscreenCommand)) setFullscreen(!g_fullscreen);
+    if (chosen == BOOL(kGrayCommand)) setGray(*image, !image->gray);
 }
 
 void dragTo(POINT p) {
@@ -684,6 +753,7 @@ std::wstring layoutPath(const wchar_t* app) {
 
 // Format: UTF-16 text. Line 1 is the version, line 2 the window, then one image per line from back to front.
 // The window line is left, top, right, bottom, state (1 = maximized, 2 = full screen, 3 = both), display scale.
+// An image line is x, y, width, height, path. A * before the path means grayscale (paths cannot contain it).
 void saveLayout() {
     KillTimer(g_wnd, kSaveTimer);
     const std::wstring path = layoutPath(L"SidelightViewer");
@@ -702,7 +772,9 @@ void saveLayout() {
     text += line;
     for (auto& i : g_images) {
         swprintf(line, 200, L"%f %f %f %f ", i->x, i->y, i->w, i->h);
-        text += line + i->path + L"\n";
+        text += line;
+        if (i->gray) text += L'*';
+        text += i->path + L"\n";
     }
     CreateDirectoryW(path.substr(0, path.find_last_of(L'\\')).c_str(), nullptr);
     // Write to another file first, so that a crash while writing keeps the old layout.
@@ -769,6 +841,8 @@ void showWithLayout(int show) {
                 !(i->w >= 1 && i->h >= 1) || size_t(used) + 1 >= lines[n].size())
                 continue;
             i->path = lines[n].substr(used + 1);
+            i->gray = i->path[0] == L'*';
+            if (i->gray) i->path.erase(0, 1);
             i->aspect = i->w / i->h;
             i->x *= k;
             i->y *= k;
